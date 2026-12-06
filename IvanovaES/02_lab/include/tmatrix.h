@@ -208,7 +208,7 @@ public:
 };
 
 
-// Динамическая матрица - 
+// Динамическая треугольная матрица - 
 // шаблонная матрица на динамической памяти
 template<typename T>
 class TDynamicMatrix : private TDynamicVector<TDynamicVector<T>>
@@ -223,10 +223,11 @@ public:
       if (sz > MAX_MATRIX_SIZE)
           throw "Matrix size should be of an acceptable size";
       for (size_t i = 0; i < sz; i++)
-      pMem[i] = TDynamicVector<T>(sz);
+      pMem[i] = TDynamicVector<T>(sz - i);
   }
 
   using TDynamicVector<TDynamicVector<T>>::operator[];
+  using TDynamicVector<TDynamicVector<T>>::size;
   using TDynamicVector<TDynamicVector<T>>::at;
   size_t size() const noexcept { return sz; }
 
@@ -257,17 +258,19 @@ public:
   // матрично-векторные операции
   TDynamicVector<T> operator*(const TDynamicVector<T>& v)
   {
-      if (sz != v.sz)
+      if (sz != v.size())
           throw "Matrix and vector sizes do not match";
       TDynamicVector<T> result(sz);
       for (size_t i = 0; i < sz; i++) {
-          result[i] = pMem[i] * v;
+          for (size_t j = 0; j < sz - i; j++) {
+              result[i] += pMem[i][j] * v[i + j];
+          }
       }
       return result;
   }
 
   // матрично-матричные операции
-  TDynamicMatrix operator+(const TDynamicMatrix& m)
+  TDynamicMatrix operator+(const TDynamicMatrix& m) const
   {
       if (sz != m.sz)
           throw "Matrix sizes do not match";
@@ -293,9 +296,9 @@ public:
           throw "Matrix sizes do not match";
       TDynamicMatrix result(sz);
       for (size_t i = 0; i < sz; i++) {
-          for (size_t j = 0; j < sz; j++) {
-              for (size_t k = 0; k < sz; k++) {
-                  result[i][j] += pMem[i][k] * m.pMem[k][j];
+          for (size_t j = 0; j < sz - i; j++) {
+              for (size_t k = 0; k <= j; k++) {
+                  result[i][j] += pMem[i][k] * m.pMem[i + k][j - k];
               }
           }
       }

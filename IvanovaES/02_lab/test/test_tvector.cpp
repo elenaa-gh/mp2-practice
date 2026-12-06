@@ -151,27 +151,25 @@ TEST(TDynamicVector, can_add_scalar_to_vector)
 	EXPECT_EQ(v1 + 1, exp);
 }
 
-TEST(TDynamicVector, can_subtract_scalar_from_vector) // todo exp
+TEST(TDynamicVector, can_subtract_scalar_from_vector)
 {
-	TDynamicVector<int> v1(2);
-	v1[0] = 20;
-	v1[1] = 30;
+	TDynamicVector<int> v1(2), exp(2);
+	v1[0] = 20; exp[0] = 19;
+	v1[1] = 30; exp[1] = 29;
 	v1 = v1 - 1;
-	EXPECT_EQ(v1[0], 19);
-	EXPECT_EQ(v1[1], 29);
+	EXPECT_EQ(v1, exp);
 }
 
-TEST(TDynamicVector, can_multiply_scalar_by_vector) // todo exp
+TEST(TDynamicVector, can_multiply_scalar_by_vector) 
 {
-	TDynamicVector<int> v1(2);
-	v1[0] = 20;
-	v1[1] = 30;
+	TDynamicVector<int> v1(2), exp(2);
+	v1[0] = 20; exp[0] = 40;
+	v1[1] = 30; exp[1] = 60;
 	v1 = v1 * 2;
-	EXPECT_EQ(v1[0], 40);
-	EXPECT_EQ(v1[1], 60);
+	EXPECT_EQ(v1, exp);
 }
 
-TEST(TDynamicVector, can_add_vectors_with_equal_size) // todo exp
+TEST(TDynamicVector, can_add_vectors_with_equal_size) 
 {
 	TDynamicVector<int> v1(2);
 	v1[0] = 20;
@@ -181,9 +179,12 @@ TEST(TDynamicVector, can_add_vectors_with_equal_size) // todo exp
 	v2[0] = 10;
 	v2[1] = 40;
 
+	TDynamicVector<int> exp(2);
+	exp[0] = 30;
+	exp[1] = 70;
+
 	TDynamicVector<int> result = v1 + v2;
-	EXPECT_EQ(result[0], 30);
-	EXPECT_EQ(result[1], 70);
+	EXPECT_EQ(result, exp);
 }
 
 TEST(TDynamicVector, cant_add_vectors_with_not_equal_size)
@@ -197,15 +198,18 @@ TEST(TDynamicVector, can_subtract_vectors_with_equal_size)
 {
 	TDynamicVector<int> v1(2);
 	v1[0] = 20;
-	v1[1] = 30;
+	v1[1] = 40;
 
 	TDynamicVector<int> v2(2);
-	v2[0] = 30;
-	v2[1] = 50;
+	v2[0] = 10;
+	v2[1] = 20;
 
-	TDynamicVector<int> result = v2 - v1;
-	EXPECT_EQ(result[0], 10);
-	EXPECT_EQ(result[1], 20);
+	TDynamicVector<int> exp(2);
+	exp[0] = 10;
+	exp[1] = 20;
+
+	TDynamicVector<int> result = v1 - v2;
+	EXPECT_EQ(result, exp);
 }
 
 TEST(TDynamicVector, cant_subtract_vectors_with_not_equal_size)
