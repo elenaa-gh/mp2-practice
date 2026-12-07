@@ -1,6 +1,7 @@
 #include "postfix_form.h"
-#include <gtest.h>
+#include <gtest/gtest.h>
 
+// A+B
 TEST(PostfixForm, can_create_postfix_form)
 {
     ASSERT_NO_THROW(PostfixForm pf("2+3"));

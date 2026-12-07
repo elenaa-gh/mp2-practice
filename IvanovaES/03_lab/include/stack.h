@@ -63,14 +63,6 @@ public:
 		return topIndex == memSize - 1;
 	}
 
-	void Clear() {
-		topIndex = -1;
-	}
-
-	size_t size() const { 
-		return topIndex + 1; 
-	}
-
 	T Top() const {
 		if (IsEmpty()) {
 			throw std::out_of_range("Stack is empty");
@@ -91,4 +83,6 @@ public:
 		}
 		--topIndex;
 	}
+
+	// operator ==, !=
 };

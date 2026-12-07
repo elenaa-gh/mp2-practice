@@ -10,6 +10,6 @@ private:
 	int GetPriority(char op) const;
 public:
 	PostfixForm(const std::string& expr);
-
+	// todo: возврат постфиксной формы, получение списка значений переменных
 	double Calculate() const;
 };
