@@ -313,12 +313,22 @@ public:
       }
       return istr;
   }
-  friend ostream& operator<<(ostream& ostr, const TDynamicMatrix& v)
+  friend ostream& operator<<(ostream& ostr, const TDynamicMatrix& m)
   {
-      for (size_t i = 0; i < v.sz; i++)
-      {
-          ostr << v[i] << '\n';
+      for (size_t i = 0; i < m.size(); i++) {
+          for (size_t j = 0; j < m.size(); j++) {
+              if (j < i)
+                  ostr << "0";
+              else
+                  ostr << m[i][j - i];
+
+              if (j < m.size() - 1)
+                  ostr << " ";
+          }
+          if (i < m.size() - 1)
+              ostr << '\n';
       }
+
       return ostr;
   }
 };
