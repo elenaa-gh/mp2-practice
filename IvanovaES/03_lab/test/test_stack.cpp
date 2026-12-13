@@ -95,17 +95,6 @@ TEST(TStack, can_pop_all_elements)
 	EXPECT_TRUE(stack.IsEmpty());
 }
 
-TEST(TStack, can_clear_stack)
-{
-	TStack<int> stack;
-
-	stack.Push(10);
-	stack.Push(20);
-	stack.Pop();
-	stack.Pop();
-
-	EXPECT_TRUE(stack.IsEmpty());
-}
 
 TEST(TStack, can_check_full_stack)
 {
@@ -172,7 +161,7 @@ TEST(TStack, copy_constructor_creates_independent_stack)
 
 	stack1.Pop();
 
-	EXPECT_EQ(stack1, stack2);
+	EXPECT_NE(stack1, stack2);
 }
 
 TEST(TStack, can_assign_stack)
@@ -215,7 +204,7 @@ TEST(TStack, assign_operator_creates_independent_stack)
 
 	stack1.Pop();
 
-	EXPECT_EQ(stack1, stack2);
+	EXPECT_NE(stack1, stack2);
 }
 
 TEST(TStack, can_assign_stack_to_itself)

@@ -1,5 +1,6 @@
 #include "postfix_form.h"
 #include "stack.h"
+#include <iostream>
 #include <stdexcept>
 
 int PostfixForm::GetPriority(char op) const {
@@ -20,44 +21,25 @@ int PostfixForm::GetPriority(char op) const {
 PostfixForm::PostfixForm(const std::string& expr) {
 	infix = expr;
 	TStack<char> operators(infix.size() + 1);
-	postfix.clear();
 
-	int i = 0;
-	while (i < infix.length()) {
-		if (infix[i] == ' ') {
-			i++;
+	for (int i = 0; i < infix.length(); i++) {
+		char current = infix[i];
+
+		if (current == ' ') {
 			continue;
 		}
 
-		if ((infix[i] >= '0' && infix[i] <= '9') || infix[i] == '.') {
-			std::string number;
-			bool hasDot = false;
-
-			while ((i < infix.length() &&
-				infix[i] >= '0' && infix[i] <= '9') || infix[i] == '.') {
-
-				if (infix[i] == '.') {
-					if (hasDot || i == 0 ||i + 1 >= infix.length() || 
-						infix[i + 1] < '0' || infix[i + 1] > '9') {
-						throw std::invalid_argument("Invalid number");
-					}
-					hasDot = true;
-				}
-				number += infix[i];
-				i++;
-			}
-			postfix += number + " ";
-		}
-		
-		else if (infix[i] == '(') {
-			operators.Push('(');
-			i++;
+		if (current >= 'A' && current <= 'Z') {
+			postfix += current;
 		}
 
-		else if (infix[i] == ')') {
+		else if (current == '(') {
+			operators.Push(current);
+		}
+
+		else if (current == ')') {
 			while (!operators.IsEmpty() && operators.Top() != '(') {
 				postfix += operators.Top();
-				postfix += " ";
 				operators.Pop();
 			}
 
@@ -66,34 +48,25 @@ PostfixForm::PostfixForm(const std::string& expr) {
 			}
 
 			operators.Pop();
-			i++;
 		}
 
-		else if (infix[i] == '+' || infix[i] == '-' || 
-			infix[i] == '*' || infix[i] == '/') {
-
-			char op = infix[i];
+		else if (current == '+' || current == '-' ||
+			current == '*' || current == '/') {
 
 			while (!operators.IsEmpty() &&
 				operators.Top() != '(' &&
-				
-				GetPriority(operators.Top()) >= GetPriority(op)) {
-				
-				postfix += operators.Top();
-				postfix += " ";
-				operators.Pop();
+				GetPriority(operators.Top()) >= GetPriority(current)) {
 
+				postfix += operators.Top();
+				operators.Pop();
 			}
 
-			operators.Push(op);
-			i++;
-
+			operators.Push(current);
 		}
 
 		else {
 			throw std::invalid_argument("Invalid character");
 		}
-
 	}
 
 	while (!operators.IsEmpty()) {
@@ -102,75 +75,120 @@ PostfixForm::PostfixForm(const std::string& expr) {
 		}
 
 		postfix += operators.Top();
-		postfix += " ";
 		operators.Pop();
 	}
-
-	if (!postfix.empty()) {
-		postfix.pop_back();
-	}
-
 }
 
-double PostfixForm::Calculate() const {
+std::string PostfixForm::GetPostfix() const {
+	return postfix;
+}
+
+void PostfixForm::SetOperandValue(
+	std::vector<std::pair<char, double>>& operands) const {
+
+	for (char current : postfix) {
+		if (current >= 'A' && current <= 'Z') {
+			bool found = false;
+
+			for (const auto& operand : operands) {
+				if (operand.first == current) {
+					found = true;
+					break;
+				}
+			}
+
+			if (!found) {
+				double value;
+
+				std::cout << "¬ведите значение " << current << ": ";
+				if (!(std::cin >> value)) {
+					throw std::invalid_argument("Invalid operand value");
+				}
+
+				operands.push_back({ current, value });
+			}
+		}
+	}
+}
+
+
+double PostfixForm::Calculate(const std::vector<std::pair<char, double>>& operands) const {
 	TStack<double> numbers(postfix.length() + 1);
 	
-	int i = 0;
-	while (i < postfix.length()) {
-		if (postfix[i] == ' ') {
-			i++;
-			continue;
-		}
-		std::string token;
+	for (char current : postfix) {
+		if (current >= 'A' && current <= 'Z') {
+			bool found = false;
+			double value = 0;
 
-		while (i < postfix.length() && postfix[i] != ' ') {
-			token += postfix[i];
-			++i;
-		}
-
-		if (token == "+" || token == "-" ||
-			token == "*" || token == "/") {
-			if (numbers.size() < 2) {
-				throw std::invalid_argument("Not enough numbers");
+			for (const auto& operand : operands) {
+				if (operand.first == current) {
+					value = operand.second;
+					found = true;
+					break;
+				}
 			}
+
+			if (!found) {
+				throw std::invalid_argument("Missing operand value");
+			}
+
+			numbers.Push(value);
+		}
+
+		else {
+			if (numbers.IsEmpty()) {
+				throw std::invalid_argument("Not enough operands");
+			}
+
 			double b = numbers.Top();
 			numbers.Pop();
+
+			if (numbers.IsEmpty()) {
+				throw std::invalid_argument("Not enough operands");
+			}
+
 			double a = numbers.Top();
 			numbers.Pop();
-			double result;
-			
-			if (token == "+") {
+
+			double result = 0;
+
+			switch (current) {
+			case '+':
 				result = a + b;
-			}
-
-			else if (token == "-") {
+				break;
+			case '-':
 				result = a - b;
-			}
-
-			else if (token == "*") {
+				break;
+			case '*':
 				result = a * b;
-			}
-
-			else {
+				break;
+			case '/':
 				if (b == 0) {
 					throw std::invalid_argument("Division by zero");
 				}
 				result = a / b;
+				break;
+			default:
+				throw std::invalid_argument("Invalid operator");
 			}
+
 			numbers.Push(result);
 		}
-
-		else {
-			double value = std::stod(token);
-			numbers.Push(value);
-		}
 	}
-	if (numbers.size() != 1) {
+
+	if (numbers.IsEmpty()) {
 		throw std::invalid_argument("Invalid expression");
 	}
-	
-	return numbers.Top();
-}
+
+	double result = numbers.Top();
+	numbers.Pop();
+
+	if (!numbers.IsEmpty()) {
+		throw std::invalid_argument("Invalid expression");
+	}
+
+	return result;
+} 
 
 	
 

@@ -84,5 +84,21 @@ public:
 		--topIndex;
 	}
 
-	// operator ==, !=
+	bool operator==(const TStack& s) const {
+		if (topIndex != s.topIndex) {
+			return false;
+		}
+
+		for (int i = 0; i <= topIndex; i++) {
+			if (pMem[i] != s.pMem[i]) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	bool operator!=(const TStack& s) const {
+		return !(*this == s);
+	}
 };
